@@ -45,6 +45,14 @@ def test_tool_errors_are_returned_as_data():
     assert tools.call("compute_refund", {"price": "100", "percent": "50"}) == {"refund": 50.0}
 
 
+def test_get_policy_applies_the_window():
+    tools = Tools(make_store())
+    assert tools.call("get_policy", {"reason": "damaged", "days_since_delivery": 45}) == {"percent": 50}
+    assert tools.call("get_policy", {"reason": "damaged", "days_since_delivery": 10}) == {"percent": 100}
+    assert tools.call("get_policy", {"reason": "changed_mind", "days_since_delivery": 20}) == {"percent": 0}
+    assert "error" in tools.call("get_policy", {"reason": "damaged"})
+
+
 def test_workload_is_repeatable():
     assert make_workload(10, seed=3) == make_workload(10, seed=3)
 

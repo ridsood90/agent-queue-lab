@@ -29,12 +29,13 @@ class RuleBasedClient:
         if len(results) == 0:
             call = ("get_order", {"order_id": int(re.search(r"Order (\d+)", question).group(1))})
         elif len(results) == 1:
-            call = ("get_policy", {"reason": re.search(r"reason: (\w+)", question).group(1)})
+            call = ("get_policy", {
+                "reason": re.search(r"reason: (\w+)", question).group(1),
+                "days_since_delivery": results[0]["days_since_delivery"],
+            })
         elif len(results) == 2:
             order, policy = results
-            within = order["days_since_delivery"] <= policy["window_days"]
-            percent = policy["percent_within_window" if within else "percent_after_window"]
-            call = ("compute_refund", {"price": order["price"], "percent": percent})
+            call = ("compute_refund", {"price": order["price"], "percent": policy["percent"]})
         else:
             return self._reply(str(results[2]["refund"]))
         name, arguments = call

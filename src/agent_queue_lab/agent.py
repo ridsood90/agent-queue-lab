@@ -9,9 +9,8 @@ from .tools import TOOL_SCHEMAS
 
 SYSTEM_PROMPT = (
     "You are a refund assistant. Use the tools: get_order for the price and days_since_delivery, "
-    "get_policy for the rules of the reason, compute_refund to calculate. "
-    "If days_since_delivery <= window_days use percent_within_window, otherwise percent_after_window. "
-    "Finish with the refund amount only."
+    "get_policy (pass the reason and days_since_delivery) for the refund percent, "
+    "compute_refund to calculate. Finish with the refund amount only."
 )
 
 

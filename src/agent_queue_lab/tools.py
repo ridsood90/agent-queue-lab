@@ -31,11 +31,17 @@ TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "get_policy",
-            "description": "Get the refund rules for a reason (damaged or changed_mind).",
+            "description": (
+                "Get the refund percent for a reason (damaged or changed_mind) and the "
+                "days_since_delivery from get_order. The policy window is applied for you."
+            ),
             "parameters": {
                 "type": "object",
-                "properties": {"reason": {"type": "string"}},
-                "required": ["reason"],
+                "properties": {
+                    "reason": {"type": "string"},
+                    "days_since_delivery": {"type": "integer"},
+                },
+                "required": ["reason", "days_since_delivery"],
             },
         },
     },
@@ -65,8 +71,10 @@ class Tools:
                 order = self.store.get_order(int(args["order_id"]))
                 return order or {"error": "order not found"}
             if name == "get_policy":
-                policy = POLICIES.get(str(args["reason"]))
-                return policy or {"error": "unknown reason", "known": list(POLICIES)}
+                reason = str(args["reason"])
+                if reason not in POLICIES:
+                    return {"error": "unknown reason", "known": list(POLICIES)}
+                return {"percent": refund_percent(reason, int(args["days_since_delivery"]))}
             if name == "compute_refund":
                 price, percent = float(args["price"]), float(args["percent"])
                 return {"refund": round(price * percent / 100, 2)}
