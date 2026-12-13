@@ -43,4 +43,27 @@ Resume test: start a run with `--fresh --n 100`, press Ctrl+C after ~20 seconds,
 
 ## Results
 
-To be filled in after the first runs.
+Qwen3 8B through Ollama (`OLLAMA_NUM_PARALLEL=4`), 4 workers, token budget 6000, thinking off,
+MacBook Air M5 (24 GB). One run each, so treat the numbers as indicative.
+
+| 100 tasks | Before the tool fix | After the tool fix |
+|---|---|---|
+| Correct | 52 / 100 | **100 / 100** |
+| Avg steps (model calls) per task | 4.0 | 3.64 |
+| Avg tokens per task | 1,792 | 1,649 |
+| p50 / p95 task time | 8.5 s / 9.4 s | 9.2 s / 13.2 s |
+| Throughput | not comparable (run was resumed) | 25.7 tasks/min, 233.8 s wall |
+
+**What the fix was.** The model was handed the policy rules and had to compare
+`days_since_delivery` with `window_days` itself. The 8B model got that comparison wrong about
+half the time, usually passing the full refund percent for an order past the window.
+`get_policy` now takes the days, applies the window in Python and returns the final percent,
+so the model only copies a number. The tokens dropped a little because the model no longer
+reads the whole rule table.
+
+**Resume.** A 100-task run was stopped with Ctrl+C at 72 done. Rerunning without `--fresh`
+reset the 4 interrupted tasks, finished the remaining 28 and ended with 100 done and
+`resumed 4`. Running it a third time did nothing, because every task was already `done`.
+
+**Not shown.** The token budget and step limit were never hit in real runs, because the tasks
+are small (about 1,650 tokens). Those paths are covered by the tests only.
